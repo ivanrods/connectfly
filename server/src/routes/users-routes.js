@@ -8,7 +8,7 @@ import {
 } from "../controllers/user-controller.js";
 import { authenticateToken } from "../middlewares/authenticate-token.js";
 import { validate } from "../shared/middlewares/validate.js";
-import { userSchema } from "../schemas/auth-schema.js";
+import { userSchema } from "../modules/users/users.schema.js";
 import upload from "../shared/infra/upload.js";
 
 const router = Router();
