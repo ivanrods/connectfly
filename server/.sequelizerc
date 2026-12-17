@@ -2,8 +2,8 @@ require("dotenv").config();
 const path = require("path");
 
 module.exports = {
-  config: path.resolve("config", "config.json"),
-  "migrations-path": path.resolve("migrations"),
-  "models-path": path.resolve("models"),
-  "seeders-path": path.resolve("seeders"),
+  config: path.resolve("src/shared/config/config.json"),
+  "migrations-path": path.resolve("src/shared/database/migrations"),
+  "models-path": path.resolve("src/shared/database/models"),
+  "seeders-path": path.resolve("src/shared/database/seeds"),
 };

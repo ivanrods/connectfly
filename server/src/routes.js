@@ -1,8 +1,8 @@
 import { Router } from "express";
-import authRoutes from "./auth-routes.js";
-import userRoutes from "./users-routes.js";
-import conversationRoutes from "./conversations-routes.js";
-import uploadRoutes from "./upload-routes.js";
+import authRoutes from "../routes/auth-routes.js";
+import userRoutes from "../routes/users-routes.js";
+import conversationRoutes from "../routes/conversations-routes.js";
+import uploadRoutes from "../routes/upload-routes.js";
 
 const router = Router();
 
