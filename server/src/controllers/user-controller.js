@@ -1,8 +1,8 @@
 import { Op } from "sequelize";
-import User from "../models/user.js";
-import { ConversationUser } from "../models/index.js";
-import { userSchema } from "../schemas/auth-schema.js";
-import cloudinary from "../config/cloudinary.js";
+import User from "../shared/database/models/user.js";
+import { ConversationUser } from "../shared/database/models/index.js";
+import { notFound } from "../shared/errors/AppError.js";
+import cloudinary from "../shared/config/cloudinary.js";
 
 export const listUsers = async (req, res) => {
   try {
@@ -105,37 +105,25 @@ export const updateUser = async (req, res) => {
     });
   }
 
-  try {
-    const { name, email } = userSchema.parse(req.body);
+  const { name, email } = req.body;
 
-    const user = await User.findByPk(id);
-    if (!user) {
-      return res.status(404).json({ error: "Usuário não encontrado" });
-    }
-
-    await user.update({ name, email });
-
-    return res.json({
-      message: "Perfil atualizado com sucesso",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        createdAt: user.createdAt,
-      },
-    });
-  } catch (error) {
-    if (error instanceof Sequelize.UniqueConstraintError) {
-      return res.status(409).json({
-        error: "Este email já está em uso",
-      });
-    }
-
-    return res.status(500).json({
-      error: "Erro ao atualizar usuário",
-    });
+  const user = await User.findByPk(id);
+  if (!user) {
+    throw notFound("Usuário não encontrado");
   }
+
+  await user.update({ name, email });
+
+  return res.json({
+    message: "Perfil atualizado com sucesso",
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      createdAt: user.createdAt,
+    },
+  });
 };
 
 export const deleteUser = async (req, res) => {

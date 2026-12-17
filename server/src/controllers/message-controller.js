@@ -1,6 +1,6 @@
-import { Message, Conversation, User } from "../models/index.js";
+import { Message, Conversation, User } from "../shared/database/models/index.js";
 import { Op } from "sequelize";
-import { getIO } from "../config/socket.js";
+import { getIO } from "../socket/index.js";
 
 export const getMessages = async (req, res) => {
   const { id: conversationId } = req.params;

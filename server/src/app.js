@@ -3,8 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
-import routes from "./routes/index.js";
-//import sequelize from "./config/database.js";
+import routes from "./routes.js";
+import { errorHandler } from "./shared/errors/error-handler.js";
 
 const app = express();
 
@@ -34,16 +34,7 @@ app.use(apiLimiter);
 // rotas
 app.use(routes);
 
-/*
-(async () => {
-  try {
-    await sequelize.sync({ force: false });
-    console.log("Banco de dados sincronizado");
-  } catch (err) {
-    console.error("Erro ao sincronizar o banco:", err);
-  }
-})();
-
-*/
+// tratamento centralizado de erros
+app.use(errorHandler);
 
 export default app;

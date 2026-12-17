@@ -3,9 +3,9 @@ import {
   User,
   ConversationUser,
   Message,
-} from "../models/index.js";
+} from "../shared/database/models/index.js";
 import { Op } from "sequelize";
-import { getOnlineUsers } from "../config/socket.js";
+import { getOnlineUsers } from "../socket/index.js";
 
 export const getConversations = async (req, res) => {
   const userId = req.user.id;

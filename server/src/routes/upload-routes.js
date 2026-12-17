@@ -1,5 +1,5 @@
 import { Router } from "express";
-import upload from "../config/upload.js";
+import upload from "../shared/infra/upload.js";
 
 const router = Router();
 

@@ -1,5 +1,5 @@
-import { ConversationUser } from "../models/index.js";
-import { getIO } from "../config/socket.js";
+import { ConversationUser } from "../shared/database/models/index.js";
+import { getIO } from "../socket/index.js";
 
 export const toggleFavorite = async (req, res) => {
   const userId = req.user.id;

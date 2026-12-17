@@ -11,7 +11,7 @@ import {
 
 import { toggleFavorite } from "../controllers/favorite-controller.js";
 import { authenticateToken } from "../middlewares/authenticate-token.js";
-import upload from "../config/upload.js";
+import upload from "../shared/infra/upload.js";
 
 const router = Router();
 

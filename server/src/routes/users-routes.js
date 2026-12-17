@@ -7,13 +7,15 @@ import {
   updateUserAvatar,
 } from "../controllers/user-controller.js";
 import { authenticateToken } from "../middlewares/authenticate-token.js";
-import upload from "../config/upload.js";
+import { validate } from "../shared/middlewares/validate.js";
+import { userSchema } from "../schemas/auth-schema.js";
+import upload from "../shared/infra/upload.js";
 
 const router = Router();
 
 router.get("/", authenticateToken, listUsers);
 router.get("/:id", authenticateToken, getUser);
-router.put("/:id", authenticateToken, updateUser);
+router.put("/:id", authenticateToken, validate(userSchema), updateUser);
 router.delete("/:id", authenticateToken, deleteUser);
 router.patch(
   "/:id/avatar",
