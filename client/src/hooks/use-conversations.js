@@ -1,29 +1,17 @@
-import { useEffect, useState, useCallback } from "react";
-
-const apiUrl = import.meta.env.VITE_API_URL;
+import { useCallback, useEffect, useState } from "react";
+import * as conversationsService from "../services/conversations.service.js";
 
 export function useConversations() {
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // GET conversations
   const fetchConversations = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const res = await fetch(`${apiUrl}/api/conversations`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error("Erro ao buscar conversas");
-      }
-
-      const data = await res.json();
+      const data = await conversationsService.listConversations();
 
       const formatted = data.map((conv) => ({
         ...conv,
@@ -45,27 +33,11 @@ export function useConversations() {
     fetchConversations();
   }, [fetchConversations]);
 
-  // CREATE conversation
   const createConversation = useCallback(async (email) => {
     try {
       setError(null);
 
-      const res = await fetch(`${apiUrl}/api/conversations`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Erro ao criar conversa");
-      }
-
-      const conversation = data;
+      const conversation = await conversationsService.createConversation(email);
 
       setConversations((prev) => {
         const exists = prev.some((c) => c.id === conversation.id);
@@ -103,18 +75,7 @@ export function useConversations() {
     try {
       setError(null);
 
-      const res = await fetch(`${apiUrl}/api/conversations/${conversationId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Erro ao deletar conversa");
-      }
+      const data = await conversationsService.deleteConversation(conversationId);
 
       setConversations((prev) => prev.filter((c) => c.id !== conversationId));
 

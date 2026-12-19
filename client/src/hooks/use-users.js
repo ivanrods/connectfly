@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import * as usersService from "../services/users.service.js";
 
-const apiUrl = import.meta.env.VITE_API_URL;
 const PAGE_LIMIT = 50;
 
 export function useUsers(shouldFetch = false, search = "") {
@@ -13,19 +13,11 @@ export function useUsers(shouldFetch = false, search = "") {
     async (pageNum, append) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
+        const data = await usersService.listUsers({
           page: pageNum,
           limit: PAGE_LIMIT,
+          search,
         });
-        if (search) params.set("search", search);
-
-        const res = await fetch(`${apiUrl}/api/user?${params}`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        });
-        if (!res.ok) throw new Error("Erro ao buscar usuários");
-        const data = await res.json();
 
         if (append) {
           setUsers((prev) => [...prev, ...data.users]);

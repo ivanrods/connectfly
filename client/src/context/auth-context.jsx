@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import * as authService from "../services/auth.service.js";
+import { getStoredUser, getToken } from "../services/http.js";
 
 const AuthContext = createContext({});
-const apiUrl = import.meta.env.VITE_API_URL;
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -9,11 +10,11 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userData = localStorage.getItem("user");
+    const token = getToken();
+    const userData = getStoredUser();
 
     if (token && userData) {
-      setUser(JSON.parse(userData));
+      setUser(userData);
     }
 
     setLoading(false);
@@ -22,16 +23,9 @@ export const AuthProvider = ({ children }) => {
   async function signIn({ email, password }) {
     try {
       setLoading(true);
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      setError(null);
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Erro no login");
-      }
+      const data = await authService.login({ email, password });
 
       localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("token", data.token);
@@ -49,16 +43,8 @@ export const AuthProvider = ({ children }) => {
   async function signUp({ name, email, password }) {
     setLoading(true);
     try {
-      const response = await fetch(`${apiUrl}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Erro no Registro");
-      }
+      setError(null);
+      const data = await authService.register({ name, email, password });
       return data;
     } catch (err) {
       setError(err.message);

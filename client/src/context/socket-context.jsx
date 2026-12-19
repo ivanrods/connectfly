@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useProfile } from "../hooks/use-profile";
+import { API_URL } from "../services/http.js";
 
-const apiUrl = import.meta.env.VITE_API_URL;
 const SocketContext = createContext(null);
 
 export function SocketProvider({ children }) {
@@ -11,7 +11,7 @@ export function SocketProvider({ children }) {
 
   // Conecta o socket
   useEffect(() => {
-    const socketInstance = io(apiUrl, {
+    const socketInstance = io(API_URL, {
       withCredentials: true,
       auth: {
         token: localStorage.getItem("token"),

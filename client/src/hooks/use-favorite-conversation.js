@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
+import * as conversationsService from "../services/conversations.service.js";
 
 export function useFavoriteConversation() {
-  const apiUrl = import.meta.env.VITE_API_URL;
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -11,25 +10,13 @@ export function useFavoriteConversation() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch(
-        `${apiUrl}/api/conversations/${conversationId}/favorite`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        },
-      );
-
-      if (!res.ok) {
-        throw new Error("Erro ao favoritar conversa");
-      }
-      return res.json();
-    } catch (error) {
-      setError(error.message);
+      return await conversationsService.toggleFavorite(conversationId);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   }, []);
+
   return { toggleFavorite, error, loading };
 }
