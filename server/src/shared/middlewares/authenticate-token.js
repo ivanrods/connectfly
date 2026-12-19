@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import "dotenv/config";
-import { unauthorized } from "../shared/errors/AppError.js";
+import { unauthorized } from "../errors/AppError.js";
 
 export function authenticateToken(req, res, next) {
   const authHeader = req.headers["authorization"];

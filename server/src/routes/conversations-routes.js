@@ -10,7 +10,7 @@ import {
 } from "../controllers/message-controller.js";
 
 import { toggleFavorite } from "../controllers/favorite-controller.js";
-import { authenticateToken } from "../middlewares/authenticate-token.js";
+import { authenticateToken } from "../shared/middlewares/authenticate-token.js";
 import upload from "../shared/infra/upload.js";
 
 const router = Router();
