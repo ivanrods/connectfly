@@ -3,14 +3,16 @@ import "dotenv/config";
 import jwt from "jsonwebtoken";
 import { Op } from "sequelize";
 import { Message, Conversation, User, ConversationUser } from "../shared/database/models/index.js";
+import {
+  addOnlineSocket,
+  getOnlineUsers,
+  isUserOnline,
+  removeOnlineSocket,
+} from "../shared/realtime/presence.js";
 
 let io;
 
-const onlineUsers = new Map();
-
-export function getOnlineUsers() {
-  return onlineUsers;
-}
+export { getOnlineUsers };
 
 async function getPartnerIds(userId) {
   const participations = await ConversationUser.findAll({
@@ -67,12 +69,7 @@ export function setupSocket(server) {
     }
 
     socket.userId = userId;
-
-    if (!onlineUsers.has(userId)) {
-      onlineUsers.set(userId, new Set());
-    }
-    onlineUsers.get(userId).add(socket.id);
-
+    addOnlineSocket(userId, socket.id);
     socket.join(`user_${userId}`);
 
     try {
@@ -83,7 +80,7 @@ export function setupSocket(server) {
       });
 
       partnerIds.forEach((partnerId) => {
-        if (onlineUsers.has(partnerId)) {
+        if (isUserOnline(partnerId)) {
           io.to(`user_${userId}`).emit("userStatus", {
             userId: partnerId,
             isOnline: true,
@@ -94,15 +91,15 @@ export function setupSocket(server) {
       console.error("Erro ao emitir status online:", err);
     }
 
-    socket.on("joinUser", async (userId) => {
-      socket.join(`user_${userId}`);
+    socket.on("joinUser", async (requestedUserId) => {
+      socket.join(`user_${requestedUserId}`);
 
       try {
-        const partnerIds = await getPartnerIds(userId);
+        const partnerIds = await getPartnerIds(requestedUserId);
 
         partnerIds.forEach((partnerId) => {
-          if (onlineUsers.has(partnerId)) {
-            io.to(`user_${userId}`).emit("userStatus", {
+          if (isUserOnline(partnerId)) {
+            io.to(`user_${requestedUserId}`).emit("userStatus", {
               userId: partnerId,
               isOnline: true,
             });
@@ -121,13 +118,13 @@ export function setupSocket(server) {
       socket.leave(`conversation_${conversationId}`);
     });
 
-    socket.on("markConversationRead", async ({ conversationId, userId }) => {
+    socket.on("markConversationRead", async ({ conversationId, userId: requestedUserId }) => {
       try {
         const conversation = await Conversation.findOne({
           where: { id: conversationId },
           include: {
             model: User,
-            where: { id: userId },
+            where: { id: requestedUserId },
           },
         });
 
@@ -136,7 +133,7 @@ export function setupSocket(server) {
         const unreadMessages = await Message.findAll({
           where: {
             conversationId,
-            senderId: { [Op.ne]: userId },
+            senderId: { [Op.ne]: requestedUserId },
             isRead: false,
           },
           attributes: ["id", "senderId"],
@@ -154,7 +151,7 @@ export function setupSocket(server) {
         io.to(`conversation_${conversationId}`).emit("messagesRead", {
           conversationId,
           messageIds: unreadIds,
-          readBy: userId,
+          readBy: requestedUserId,
         });
 
         const senderIds = [...new Set(unreadMessages.map((m) => m.senderId))];
@@ -164,7 +161,7 @@ export function setupSocket(server) {
             messageIds: unreadMessages
               .filter((m) => m.senderId === senderId)
               .map((m) => m.id),
-            readBy: userId,
+            readBy: requestedUserId,
           });
         });
       } catch (err) {
@@ -173,16 +170,12 @@ export function setupSocket(server) {
     });
 
     socket.on("disconnect", async () => {
-      const userSockets = onlineUsers.get(socket.userId);
-      if (userSockets) {
-        userSockets.delete(socket.id);
-        if (userSockets.size === 0) {
-          onlineUsers.delete(socket.userId);
-          try {
-            await emitUserStatus(socket.userId, false);
-          } catch (err) {
-            console.error("Erro ao emitir status offline:", err);
-          }
+      const wentOffline = removeOnlineSocket(socket.userId, socket.id);
+      if (wentOffline) {
+        try {
+          await emitUserStatus(socket.userId, false);
+        } catch (err) {
+          console.error("Erro ao emitir status offline:", err);
         }
       }
     });
