@@ -5,7 +5,7 @@ import {
   ConversationUser,
   Message,
 } from "../../shared/database/models/index.js";
-import { badRequest, notFound } from "../../shared/errors/AppError.js";
+import { badRequest, forbidden, notFound } from "../../shared/errors/AppError.js";
 import { getOnlineUsers } from "../../shared/realtime/presence.js";
 
 export async function listConversationsForUser(userId) {
@@ -132,4 +132,36 @@ export async function removeConversationForUser({ userId, conversationId }) {
   }
 
   await relation.destroy();
+}
+
+export async function getPartnerIds(userId) {
+  const participations = await ConversationUser.findAll({
+    where: { userId },
+    attributes: ["conversationId"],
+  });
+
+  if (participations.length === 0) return [];
+
+  const conversationIds = participations.map((p) => p.conversationId);
+
+  const partners = await ConversationUser.findAll({
+    where: {
+      conversationId: { [Op.in]: conversationIds },
+      userId: { [Op.ne]: userId },
+    },
+    attributes: ["userId"],
+  });
+
+  return [...new Set(partners.map((p) => p.userId))];
+}
+
+export async function assertConversationParticipant({ conversationId, userId }) {
+  const relation = await ConversationUser.findOne({
+    where: { userId, conversationId },
+    attributes: ["id"],
+  });
+
+  if (!relation) {
+    throw forbidden("Acesso negado");
+  }
 }
