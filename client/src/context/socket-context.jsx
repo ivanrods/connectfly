@@ -1,37 +1,43 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
-import { useProfile } from "../hooks/use-profile";
+import { useAuth } from "./auth-context.jsx";
 import { API_URL } from "../services/http.js";
 
 const SocketContext = createContext(null);
 
 export function SocketProvider({ children }) {
   const [socket, setSocket] = useState(null);
-  const { user } = useProfile();
+  const { user, token } = useAuth();
 
-  // Conecta o socket
   useEffect(() => {
+    if (!token) {
+      setSocket(null);
+      return;
+    }
+
     const socketInstance = io(API_URL, {
       withCredentials: true,
-      auth: {
-        token: localStorage.getItem("token"),
-      },
+      auth: { token },
     });
 
     setSocket(socketInstance);
 
     return () => {
       socketInstance.disconnect();
+      setSocket(null);
     };
-  }, []);
+  }, [token]);
 
-  // Entra na sala do usuário (inclusive após reconexão)
   useEffect(() => {
     if (!socket || !user?.id) return;
+
     const onConnect = () => socket.emit("joinUser", user.id);
     socket.on("connect", onConnect);
     if (socket.connected) onConnect();
-    return () => socket.off("connect", onConnect);
+
+    return () => {
+      socket.off("connect", onConnect);
+    };
   }, [socket, user?.id]);
 
   return (

@@ -1,28 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { getStoredUser, getToken } from "../services/http.js";
+import { useAuth } from "../context/auth-context.jsx";
 import * as usersService from "../services/users.service.js";
 
 export function useProfile() {
-  const [user, setUser] = useState(null);
+  const { user, token, signOut, updateUserLocal } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const getAuthData = () => {
-    const token = getToken();
-    const parsedUser = getStoredUser();
-
-    if (!token || !parsedUser) {
-      return null;
-    }
-
-    return { token, parsedUser };
-  };
-
   const fetchUser = useCallback(async () => {
-    const auth = getAuthData();
-
-    if (!auth) {
-      setUser(null);
+    if (!token || !user?.id) {
       setLoading(false);
       return;
     }
@@ -31,81 +17,83 @@ export function useProfile() {
       setLoading(true);
       setError(null);
 
-      const data = await usersService.getUser(auth.parsedUser.id);
-      setUser(data);
+      const data = await usersService.getUser(user.id);
+      updateUserLocal(data);
     } catch (err) {
       console.error(err);
-      setUser(null);
       setError(err.message);
-      localStorage.clear();
+      if (err.status === 401 || err.status === 403) {
+        signOut();
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token, user?.id, signOut, updateUserLocal]);
 
-  const updateUser = useCallback(async (payload) => {
-    try {
-      setLoading(true);
-      setError(null);
+  const updateUser = useCallback(
+    async (payload) => {
+      if (!user?.id) throw new Error("Usuário não autenticado");
 
-      const auth = getAuthData();
-      const data = await usersService.updateUser(auth.parsedUser.id, payload);
+      try {
+        setLoading(true);
+        setError(null);
 
-      setUser(data.user);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      return data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        const data = await usersService.updateUser(user.id, payload);
+        updateUserLocal(data.user);
+        return data;
+      } catch (err) {
+        setError(err.message);
+        if (err.status === 401) signOut();
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user?.id, signOut, updateUserLocal],
+  );
 
   const deleteUser = useCallback(async () => {
+    if (!user?.id) throw new Error("Usuário não autenticado");
+
     try {
       setLoading(true);
       setError(null);
 
-      const auth = getAuthData();
-      const data = await usersService.deleteUser(auth.parsedUser.id);
-
-      localStorage.clear();
-      setUser(null);
+      const data = await usersService.deleteUser(user.id);
+      signOut();
       return data;
     } catch (err) {
       setError(err.message);
+      if (err.status === 401) signOut();
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id, signOut]);
 
-  const uploadAvatar = useCallback(async (file) => {
-    try {
-      setLoading(true);
-      setError(null);
+  const uploadAvatar = useCallback(
+    async (file) => {
+      if (!user?.id) throw new Error("Usuário não autenticado");
 
-      if (!file) throw new Error("Nenhuma imagem selecionada");
+      try {
+        setLoading(true);
+        setError(null);
 
-      const auth = getAuthData();
-      const data = await usersService.uploadAvatar(auth.parsedUser.id, file);
+        if (!file) throw new Error("Nenhuma imagem selecionada");
 
-      setUser((prev) => {
-        const updatedUser = { ...prev, avatar: data.avatar };
-        localStorage.setItem("user", JSON.stringify(updatedUser));
-        return updatedUser;
-      });
-
-      return data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        const data = await usersService.uploadAvatar(user.id, file);
+        updateUserLocal({ ...user, avatar: data.avatar });
+        return data;
+      } catch (err) {
+        setError(err.message);
+        if (err.status === 401) signOut();
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user, signOut, updateUserLocal],
+  );
 
   useEffect(() => {
     fetchUser();
@@ -116,7 +104,7 @@ export function useProfile() {
     loading,
     error,
     refetchUser: fetchUser,
-    setUser,
+    setUser: updateUserLocal,
     updateUser,
     deleteUser,
     uploadAvatar,
