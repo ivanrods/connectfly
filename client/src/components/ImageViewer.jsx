@@ -7,8 +7,10 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
+import { useAlert } from "@/context/alert-context.jsx";
 
 export function ImageViewer({ image, onClose }) {
+  const { showAlert } = useAlert();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -32,7 +34,7 @@ export function ImageViewer({ image, onClose }) {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(error);
+      showAlert(error.message || "Erro ao baixar imagem", "error");
     }
   };
 

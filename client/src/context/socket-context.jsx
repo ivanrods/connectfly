@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useAuth } from "./auth-context.jsx";
-import { API_URL } from "../services/http.js";
-import { SOCKET_EVENTS } from "../lib/socket-events.js";
+import { API_URL } from "@/services/http.js";
+import { SOCKET_EVENTS } from "@/lib/socket-events.js";
 
 const SocketContext = createContext(null);
 

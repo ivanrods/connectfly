@@ -6,7 +6,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import { memo, useEffect, useMemo, useRef } from "react";
-import { formatDay } from "../../../utils/format-date";
+import { formatDay } from "@/utils/format-date";
 import { MessageItem } from "./MessageItem";
 
 export const MessageList = memo(function MessageList({

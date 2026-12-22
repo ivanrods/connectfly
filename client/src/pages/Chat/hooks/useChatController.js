@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useProfile } from "../../../hooks/use-profile.js";
-import { useConversations } from "../../../hooks/use-conversations.js";
-import { useMessages, useSendMessage } from "../../../hooks/use-messages.js";
-import { useConversationSocket } from "../../../hooks/use-conversation-socket.js";
-import { useReadReceiptSocket } from "../../../hooks/use-read-receipt-socket.js";
-import { useUnreadSocket } from "../../../hooks/use-unread-socket.js";
-import { useFavoriteSocket } from "../../../hooks/use-favorite-conversation-socket.js";
-import { useFavoriteConversation } from "../../../hooks/use-favorite-conversation.js";
-import { useConversationsSocket } from "../../../hooks/use-conversations-socket.js";
-import { useSocket } from "../../../context/socket-context.jsx";
-import { useAlert } from "../../../context/alert-context.jsx";
-import { SOCKET_EVENTS } from "../../../lib/socket-events.js";
+import { useProfile } from "@/hooks/use-profile.js";
+import { useConversations } from "@/hooks/use-conversations.js";
+import { useMessages, useSendMessage } from "@/hooks/use-messages.js";
+import { useConversationSocket } from "@/hooks/use-conversation-socket.js";
+import { useReadReceiptSocket } from "@/hooks/use-read-receipt-socket.js";
+import { useUnreadSocket } from "@/hooks/use-unread-socket.js";
+import { useFavoriteSocket } from "@/hooks/use-favorite-conversation-socket.js";
+import { useFavoriteConversation } from "@/hooks/use-favorite-conversation.js";
+import { useConversationsSocket } from "@/hooks/use-conversations-socket.js";
+import { useSocket } from "@/context/socket-context.jsx";
+import { useAlert } from "@/context/alert-context.jsx";
+import { SOCKET_EVENTS } from "@/lib/socket-events.js";
 
 export function useChatController() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import * as conversationsService from "../services/conversations.service.js";
+import * as conversationsService from "@/services/conversations.service.js";
 
 export function useFavoriteConversation() {
   const [loading, setLoading] = useState(false);

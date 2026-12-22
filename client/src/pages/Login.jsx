@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/auth-context";
+import { useAuth } from "@/context/auth-context";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "../lib/schemas/auth-schema";
+import { loginSchema } from "@/lib/schemas/auth-schema";
 
 import MailIcon from "@mui/icons-material/Mail";
 import PasswordIcon from "@mui/icons-material/Password";
@@ -20,9 +20,9 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useAlert } from "../context/alert-context";
+import { useAlert } from "@/context/alert-context";
 
-import background from "../assets/background.webp";
+import background from "@/assets/background.webp";
 
 const Login = () => {
   const { signIn, loading } = useAuth();

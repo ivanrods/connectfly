@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Box, Typography, Paper, Avatar } from "@mui/material";
-import { formatTime } from "../../../utils/format-date";
+import { formatTime } from "@/utils/format-date";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 
 export const MessageItem = memo(function MessageItem({ msg, isMe, onOpenImage, isMobile }) {

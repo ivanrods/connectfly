@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import * as authService from "../services/auth.service.js";
-import { getStoredUser, getToken } from "../services/http.js";
+import * as authService from "@/services/auth.service.js";
+import { getStoredUser, getToken } from "@/services/http.js";
 
 const AuthContext = createContext({});
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "../context/auth-context.jsx";
-import * as usersService from "../services/users.service.js";
+import { useAuth } from "@/context/auth-context.jsx";
+import * as usersService from "@/services/users.service.js";
 
 export function useProfile() {
   const { user, token, signOut, updateUserLocal } = useAuth();
@@ -20,7 +20,6 @@ export function useProfile() {
       const data = await usersService.getUser(user.id);
       updateUserLocal(data);
     } catch (err) {
-      console.error(err);
       setError(err.message);
       if (err.status === 401 || err.status === 403) {
         signOut();

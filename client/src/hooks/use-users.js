@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as usersService from "../services/users.service.js";
+import * as usersService from "@/services/users.service.js";
 
 const PAGE_LIMIT = 50;
 
 export function useUsers(shouldFetch = false, search = "") {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(true);
   const pageRef = useRef(1);
 
   const fetchUsers = useCallback(
     async (pageNum, append) => {
       setLoading(true);
+      setError(null);
       try {
         const data = await usersService.listUsers({
           page: pageNum,
@@ -26,7 +28,7 @@ export function useUsers(shouldFetch = false, search = "") {
         }
         setHasMore(data.hasMore);
       } catch (err) {
-        console.error(err);
+        setError(err.message);
       } finally {
         setLoading(false);
       }
@@ -50,5 +52,5 @@ export function useUsers(shouldFetch = false, search = "") {
     fetchUsers(nextPage, true);
   }, [loading, hasMore, fetchUsers]);
 
-  return { users, loading, hasMore, loadMore };
+  return { users, loading, error, hasMore, loadMore };
 }

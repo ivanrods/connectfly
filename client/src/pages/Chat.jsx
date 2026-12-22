@@ -4,9 +4,9 @@ import { Sidebar } from "./Chat/components/Sidebar.jsx";
 import { MessageInput } from "./Chat/components/MessageInput.jsx";
 import { ChatHeader } from "./Chat/components/ChatHeader.jsx";
 import { MessageList } from "./Chat/components/MessageList.jsx";
-import { EditProfile } from "../components/EditProfile.jsx";
-import { ImageViewer } from "../components/ImageViewer.jsx";
-import LoadingPage from "../components/LoadingPage.jsx";
+import { EditProfile } from "@/components/EditProfile.jsx";
+import { ImageViewer } from "@/components/ImageViewer.jsx";
+import LoadingPage from "@/components/LoadingPage.jsx";
 import { useChatController } from "./Chat/hooks/useChatController.js";
 
 export default function Chat() {

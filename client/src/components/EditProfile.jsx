@@ -18,8 +18,8 @@ import CameraAltIcon from "@mui/icons-material/CameraAlt";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { userSchema } from "../lib/schemas/auth-schema";
-import { useAlert } from "../context/alert-context";
+import { userSchema } from "@/lib/schemas/auth-schema";
+import { useAlert } from "@/context/alert-context";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 

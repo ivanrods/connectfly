@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as messagesService from "../services/messages.service.js";
+import * as messagesService from "@/services/messages.service.js";
 
 export function useMessages(conversationId) {
   const [messages, setMessages] = useState([]);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import * as conversationsService from "../services/conversations.service.js";
+import * as conversationsService from "@/services/conversations.service.js";
 
 export function useConversations() {
   const [conversations, setConversations] = useState([]);
@@ -22,7 +22,6 @@ export function useConversations() {
 
       setConversations(formatted);
     } catch (err) {
-      console.error(err);
       setError(err.message);
     } finally {
       setLoading(false);

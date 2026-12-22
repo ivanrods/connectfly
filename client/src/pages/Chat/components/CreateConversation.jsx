@@ -14,20 +14,26 @@ import {
   InputAdornment,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import { useState, useRef, useCallback } from "react";
-import { useUsers } from "../../../hooks/use-users";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { useUsers } from "@/hooks/use-users";
+import { useAlert } from "@/context/alert-context.jsx";
 
 export function CreateConversation({ open, onClose, onCreate }) {
+  const { showAlert } = useAlert();
   const [search, setSearch] = useState("");
-  const { users, loading, hasMore, loadMore } = useUsers(open, search);
+  const { users, loading, error, hasMore, loadMore } = useUsers(open, search);
   const listRef = useRef(null);
+
+  useEffect(() => {
+    if (error) showAlert(error, "error");
+  }, [error, showAlert]);
 
   const handleConnect = async (user) => {
     try {
       await onCreate(user.email);
       onClose();
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      showAlert(err.message, "error");
     }
   };
 
