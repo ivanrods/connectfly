@@ -1,16 +1,9 @@
-import { useEffect } from "react";
-import { useSocket } from "../context/socket-context";
+import { useSocket } from "../context/socket-context.jsx";
+import { useSocketEvent } from "./useSocketEvent.js";
+import { SOCKET_EVENTS } from "../lib/socket-events.js";
 
 export function useConversationsSocket(onConversationUpdate) {
   const socket = useSocket();
 
-  useEffect(() => {
-    if (!socket) return;
-
-    socket.on("conversationUpdated", onConversationUpdate);
-
-    return () => {
-      socket.off("conversationUpdated", onConversationUpdate);
-    };
-  }, [socket, onConversationUpdate]);
+  useSocketEvent(socket, SOCKET_EVENTS.CONVERSATION_UPDATED, onConversationUpdate);
 }

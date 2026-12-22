@@ -10,6 +10,7 @@ import { useFavoriteConversation } from "../../../hooks/use-favorite-conversatio
 import { useConversationsSocket } from "../../../hooks/use-conversations-socket.js";
 import { useSocket } from "../../../context/socket-context.jsx";
 import { useAlert } from "../../../context/alert-context.jsx";
+import { SOCKET_EVENTS } from "../../../lib/socket-events.js";
 
 export function useChatController() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -147,7 +148,7 @@ export function useChatController() {
       );
 
       if (newMessage.sender.id !== user.id) {
-        socket?.emit("markConversationRead", {
+        socket?.emit(SOCKET_EVENTS.MARK_CONVERSATION_READ, {
           conversationId: newMessage.conversationId,
           userId: user.id,
         });

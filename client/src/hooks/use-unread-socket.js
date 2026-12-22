@@ -1,16 +1,9 @@
-import { useEffect } from "react";
-import { useSocket } from "../context/socket-context";
+import { useSocket } from "../context/socket-context.jsx";
+import { useSocketEvent } from "./useSocketEvent.js";
+import { SOCKET_EVENTS } from "../lib/socket-events.js";
 
 export function useUnreadSocket(onUnread) {
   const socket = useSocket();
 
-  useEffect(() => {
-    if (!socket || !onUnread) return;
-
-    socket.on("unreadMessage", onUnread);
-
-    return () => {
-      socket.off("unreadMessage", onUnread);
-    };
-  }, [socket, onUnread]);
+  useSocketEvent(socket, SOCKET_EVENTS.UNREAD_MESSAGE, onUnread);
 }

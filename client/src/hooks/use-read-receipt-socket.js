@@ -1,22 +1,19 @@
-import { useEffect } from "react";
-import { useSocket } from "../context/socket-context";
+import { useCallback } from "react";
+import { useSocket } from "../context/socket-context.jsx";
+import { useSocketEvent } from "./useSocketEvent.js";
+import { SOCKET_EVENTS } from "../lib/socket-events.js";
 
 export function useReadReceiptSocket(conversationId, onMessagesRead) {
   const socket = useSocket();
 
-  useEffect(() => {
-    if (!socket) return;
-
-    const handler = (data) => {
+  const handler = useCallback(
+    (data) => {
       if (data.conversationId === conversationId) {
         onMessagesRead(data);
       }
-    };
+    },
+    [conversationId, onMessagesRead],
+  );
 
-    socket.on("messagesRead", handler);
-
-    return () => {
-      socket.off("messagesRead", handler);
-    };
-  }, [socket, conversationId, onMessagesRead]);
+  useSocketEvent(socket, SOCKET_EVENTS.MESSAGES_READ, handler);
 }
