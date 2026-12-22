@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { useState, useRef, useCallback } from "react";
-import { useUsers } from "../hooks/use-users";
+import { useUsers } from "../../../hooks/use-users";
 
 export function CreateConversation({ open, onClose, onCreate }) {
   const [search, setSearch] = useState("");

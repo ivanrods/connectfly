@@ -1,9 +1,9 @@
 import { Box, Button } from "@mui/material";
-import { CreateConversation } from "../components/CreateConversation.jsx";
-import { Sidebar } from "../components/Sidebar.jsx";
-import { MessageInput } from "../components/MessageInput.jsx";
-import { ChatHeader } from "../components/ChatHeader.jsx";
-import { MessageList } from "../components/MessageList.jsx";
+import { CreateConversation } from "./Chat/components/CreateConversation.jsx";
+import { Sidebar } from "./Chat/components/Sidebar.jsx";
+import { MessageInput } from "./Chat/components/MessageInput.jsx";
+import { ChatHeader } from "./Chat/components/ChatHeader.jsx";
+import { MessageList } from "./Chat/components/MessageList.jsx";
 import { EditProfile } from "../components/EditProfile.jsx";
 import { ImageViewer } from "../components/ImageViewer.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";

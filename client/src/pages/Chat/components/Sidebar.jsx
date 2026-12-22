@@ -23,7 +23,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SearchIcon from "@mui/icons-material/Search";
 import SettingsIcon from "@mui/icons-material/Settings";
 
-import { useAuth } from "../context/auth-context";
+import { useAuth } from "../../../context/auth-context";
 
 export const Sidebar = memo(function Sidebar({
   open,

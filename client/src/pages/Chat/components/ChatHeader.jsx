@@ -18,7 +18,7 @@ import MenuItem from "@mui/material/MenuItem";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import { memo, useState } from "react";
-import { useOnlineStatus } from "../hooks/use-online-status";
+import { useOnlineStatus } from "../../../hooks/use-online-status";
 
 export const ChatHeader = memo(function ChatHeader({
   conversation,

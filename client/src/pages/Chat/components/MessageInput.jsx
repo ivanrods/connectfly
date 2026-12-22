@@ -9,7 +9,7 @@ import {
 import SendIcon from "@mui/icons-material/Send";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { useAlert } from "../context/alert-context";
+import { useAlert } from "../../../context/alert-context";
 
 export const MessageInput = memo(function MessageInput({ onSend, disabled, loading }) {
   const { showAlert } = useAlert();
